@@ -105,6 +105,8 @@ export async function runExport(project: Project, opts: RunExportOptions = {}): 
       const { runMediaRecorderExport } = await import('./mediarecorder/recorder');
       await collectFiles(project);
       const r = await runMediaRecorderExport(project, resolveMedia, progress, signal);
+      progress({ stage: 'validating', progress: 1, frame: 0, totalFrames: 0, bytesWritten: r.blob.size, renderFps: 0, elapsedMs: r.elapsedMs, message: 'Validando archivo' });
+      const v = await inspectRecording(r.blob, project);
       return {
         engine,
         blob: r.blob,
@@ -112,16 +114,16 @@ export async function runExport(project: Project, opts: RunExportOptions = {}): 
         size: r.blob.size,
         mimeType: r.mimeType,
         extension: r.extension,
-        width: project.export.width,
-        height: project.export.height,
+        width: v.width ?? project.export.width,
+        height: v.height ?? project.export.height,
         fps: project.export.fps,
-        duration: r.duration,
-        videoCodec: r.mimeType,
-        audioCodec: null,
+        duration: v.duration ?? r.duration,
+        videoCodec: v.videoCodec ?? r.mimeType,
+        audioCodec: v.audioCodec,
         elapsedMs: r.elapsedMs,
-        notes: r.notes,
-        validationOk: true,
-        validationIssues: [],
+        notes: [...r.notes, ...(v.videoCodec && v.videoCodec !== 'avc' ? [`El navegador grabó el video en ${v.videoCodec.toUpperCase()}${v.audioCodec ? ' + ' + v.audioCodec.toUpperCase() : ''}; algunas plataformas prefieren H.264 + AAC.`] : []), ...v.issues],
+        validationOk: v.issues.length === 0,
+        validationIssues: v.issues,
       };
     }
 
@@ -197,4 +199,25 @@ function runInWorker(req: ExportRequest, progress: (p: ExportProgress) => void, 
     };
     w.postMessage({ type: 'start', req });
   });
+}
+
+/** Analiza de verdad el archivo grabado por MediaRecorder (códecs, tamaño, duración). */
+async function inspectRecording(blob: Blob, project: Project): Promise<{ width: number | null; height: number | null; duration: number | null; videoCodec: string | null; audioCodec: string | null; issues: string[] }> {
+  const issues: string[] = [];
+  try {
+    const { Input, BlobSource, ALL_FORMATS } = await import('mediabunny');
+    const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
+    const video = await input.getPrimaryVideoTrack();
+    const audio = await input.getPrimaryAudioTrack();
+    let duration: number | null = await input.computeDuration().catch(() => null);
+    if (duration != null && !Number.isFinite(duration)) duration = null;
+    if (!video) issues.push('El archivo grabado no contiene pista de video.');
+    const width = video ? video.displayWidth : null;
+    const height = video ? video.displayHeight : null;
+    if (video && (width !== project.export.width || height !== project.export.height)) issues.push(`Resolución grabada ${width}×${height} distinta de la solicitada.`);
+    return { width, height, duration, videoCodec: video?.codec ?? null, audioCodec: audio?.codec ?? null, issues };
+  } catch (e) {
+    issues.push(`No se pudo analizar el archivo grabado: ${(e as Error).message}`);
+    return { width: null, height: null, duration: null, videoCodec: null, audioCodec: null, issues };
+  }
 }

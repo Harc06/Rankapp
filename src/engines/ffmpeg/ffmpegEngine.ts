@@ -10,9 +10,11 @@
 import type { FFmpeg } from '@ffmpeg/ffmpeg';
 
 let instance: Promise<{ ffmpeg: FFmpeg; multithread: boolean }> | null = null;
+/** Se activa si el núcleo multihilo falla en ejecución (p. ej. «function signature mismatch» observado en Chromium 158). */
+let multithreadBroken = false;
 
 export function ffmpegMultithreadAvailable(): boolean {
-  return typeof SharedArrayBuffer !== 'undefined' && !!(globalThis as { crossOriginIsolated?: boolean }).crossOriginIsolated;
+  return !multithreadBroken && typeof SharedArrayBuffer !== 'undefined' && !!(globalThis as { crossOriginIsolated?: boolean }).crossOriginIsolated;
 }
 
 export function loadFFmpeg(onLog?: (line: string) => void): Promise<{ ffmpeg: FFmpeg; multithread: boolean }> {
@@ -51,8 +53,7 @@ export interface ConvertOptions {
   signal?: AbortSignal;
 }
 
-/** Convierte cualquier archivo que FFmpeg entienda a MP4 H.264 + AAC (faststart). */
-export async function convertToMp4(file: Blob, name: string, opts: ConvertOptions = {}): Promise<Blob> {
+async function convertOnce(file: Blob, name: string, opts: ConvertOptions): Promise<Blob> {
   if (file.size > 2 * 1024 ** 3) throw new Error('El archivo supera 2 GB: FFmpeg WASM no puede procesarlo de forma fiable en el navegador.');
   const { ffmpeg } = await loadFFmpeg();
   const id = ++counter;
@@ -87,5 +88,21 @@ export async function convertToMp4(file: Blob, name: string, opts: ConvertOption
     if (mounted) await ffmpeg.unmount(dir).catch(() => {});
     else await ffmpeg.deleteFile(`${dir}/${safe}`).catch(() => {});
     await ffmpeg.deleteDir(dir).catch(() => {});
+  }
+}
+
+/**
+ * Convierte cualquier archivo que FFmpeg entienda a MP4 H.264 + AAC (faststart).
+ * Si el núcleo multihilo falla durante la ejecución, se descarta y se reintenta una vez con el de un hilo.
+ */
+export async function convertToMp4(file: Blob, name: string, opts: ConvertOptions = {}): Promise<Blob> {
+  const { multithread } = await loadFFmpeg();
+  try {
+    return await convertOnce(file, name, opts);
+  } catch (e) {
+    if (!multithread || opts.signal?.aborted || /código|supera 2 GB/.test((e as Error).message ?? '')) throw e;
+    multithreadBroken = true;
+    unloadFFmpeg();
+    return convertOnce(file, name, opts);
   }
 }

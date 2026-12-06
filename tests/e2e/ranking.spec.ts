@@ -111,7 +111,6 @@ test('producción masiva desde manifiesto JSON', async ({ page }) => {
   await page.waitForURL(/#\/projects/);
   await expect(page.getByText('TOP 3 LOTE A')).toBeVisible();
   await expect(page.getByText('TOP 2 LOTE B')).toBeVisible();
-  void MEDIA;
 });
 
 test('flujo móvil: creación rápida visible y usable @mobile', async ({ page }) => {
@@ -119,4 +118,37 @@ test('flujo móvil: creación rápida visible y usable @mobile', async ({ page }
   await expect(page.getByTestId('quick-generate')).toBeEnabled();
   const box = await page.getByTestId('quick-generate').boundingBox();
   expect(box!.width).toBeGreaterThan(200);
+});
+
+test('motor MediaRecorder vía API pública produce un archivo validado', async ({ page }) => {
+  await page.goto('/#/home');
+  await page.waitForFunction(() => !!(window as unknown as { RankingStudio?: unknown }).RankingStudio);
+  await page.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.id = 'apifiles'; document.body.appendChild(i); });
+  await page.setInputFiles('#apifiles', CLIPS);
+  const r = await page.evaluate(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const api = (window as any).RankingStudio;
+    const pr = await api.createProject({ title: 'TOP 5 MR', count: 5 });
+    await api.attachFiles(pr.id, [...(document.getElementById('apifiles') as HTMLInputElement).files!]);
+    const cur = (await api.getProject(pr.id))!;
+    await api.updateProject(pr.id, { export: { ...cur.export, engine: 'mediarecorder' } });
+    const res = await api.exportProject(pr.id);
+    return { mime: res.mimeType, size: res.blob?.size ?? 0, valid: res.validationOk, duration: res.duration };
+  });
+  expect(r.size).toBeGreaterThan(10_000);
+  expect(r.valid).toBe(true);
+  expect(r.mime).toMatch(/^video\/(mp4|webm)/);
+  expect(r.duration).toBeGreaterThan(13.5);
+});
+
+test('conversión WebM → MP4 con FFmpeg WASM desde la biblioteca', async ({ page }) => {
+  await page.goto('/#/library');
+  await page.locator('input[type=file]').first().setInputFiles(path.join(MEDIA, '05.webm'));
+  await expect(page.locator('button', { hasText: '05.webm' }).first()).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.locator('button', { hasText: '05.webm' }).first().click();
+  await page.getByRole('button', { name: /Convertir a MP4/ }).click();
+  await expect(page.getByText('Conversión completada')).toBeVisible({ timeout: 180_000 });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('button', { hasText: '05 (convertido).mp4' }).first()).toBeVisible();
 });
