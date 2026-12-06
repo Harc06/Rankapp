@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Gauge, RefreshCw, X } from 'lucide-react';
-import { Badge, Button, Card, PageHeader, Progress, SectionTitle, Select } from '@/components/ui';
+import { Check, ClipboardCheck, Copy, Gauge, PlayCircle, RefreshCw, X } from 'lucide-react';
+import { Badge, Button, Card, Field, Input, PageHeader, Progress, SectionTitle, Select } from '@/components/ui';
+import { markdownReport, runFullSelfTest, type SelfTestResult } from '@/compatibility/selfTest';
 import { ENGINE_LABEL, PROFILE_LABEL, getCapabilities, runEncodeBenchmark, type Capabilities } from '@/compatibility/capabilities';
 import { CODEC_LABEL } from '@/engines/codecMeta';
 import { formatBytes } from '@/utils/format';
@@ -12,6 +13,9 @@ export default function DiagnosticsPage() {
   const [caps, setCaps] = useState<Capabilities | null>(null);
   const [bench, setBench] = useState<{ running: boolean; p: number; result: (Bench & { label: string }) | null; error: string | null }>({ running: false, p: 0, result: null, error: null });
   const [benchRes, setBenchRes] = useState('1080x1920x30');
+  const [selfRes, setSelfRes] = useState('1080x1920x30');
+  const [device, setDevice] = useState('');
+  const [self, setSelf] = useState<{ running: boolean; step: string; p: number; result: SelfTestResult | null }>({ running: false, step: '', p: 0, result: null });
   const [ff, setFf] = useState<{ state: 'idle' | 'loading' | 'ok' | 'error'; msg: string }>({ state: 'idle', msg: '' });
   useEffect(() => void getCapabilities().then(setCaps), []);
 
@@ -67,6 +71,15 @@ export default function DiagnosticsPage() {
     }
   };
 
+  const runSelf = async () => {
+    const [width, height, fps] = selfRes.split('x').map(Number);
+    setSelf({ running: true, step: 'Preparando', p: 0, result: null });
+    const result = await runFullSelfTest({ width, height, fps, onProgress: (step, p) => setSelf((s) => ({ ...s, step, p })) });
+    setSelf({ running: false, step: '', p: 1, result });
+  };
+  const copyMarkdown = () =>
+    void navigator.clipboard.writeText(markdownReport(caps, self.result, bench.result, device)).then(() => toast.success('Informe en Markdown copiado'));
+
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
@@ -120,6 +133,44 @@ export default function DiagnosticsPage() {
             </div>
           ))}
         </div>
+      </Card>
+
+      <Card className="space-y-3 p-5" data-testid="selftest">
+        <SectionTitle>Prueba completa de exportación (opcional)</SectionTitle>
+        <p className="text-sm text-muted">
+          Crea un ranking temporal de 3 imágenes generadas aquí, lo exporta con el mismo motor que la cola y valida el archivo. Al terminar borra solo lo que creó la prueba. Nada sale de este dispositivo.
+          Sirve para comprobar este móvil u ordenador y copiar un informe con resultados reales.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+          <Field label="Dispositivo (opcional, para el informe)">
+            <Input value={device} onChange={(e) => setDevice(e.target.value)} placeholder="p. ej. iPhone 13, iOS 18" data-testid="selftest-device" />
+          </Field>
+          <Select value={selfRes} onChange={(e) => setSelfRes(e.target.value)} className="w-44" data-testid="selftest-res">
+            <option value="720x1280x30">720×1280 @ 30</option>
+            <option value="1080x1920x30">1080×1920 @ 30</option>
+            <option value="2160x3840x30">2160×3840 @ 30</option>
+          </Select>
+          <Button variant="primary" onClick={() => void runSelf()} disabled={self.running} data-testid="selftest-run"><PlayCircle size={15} /> Ejecutar prueba completa</Button>
+        </div>
+        {self.running && (<><Progress value={self.p} /><p className="text-xs text-muted">{self.step}…</p></>)}
+        {self.result && (
+          <div className="space-y-1 rounded-lg bg-panel-2 p-3 text-sm" data-testid="selftest-result">
+            {self.result.error ? (
+              <p className="text-danger">Error: {self.result.error}</p>
+            ) : (
+              <>
+                <p className={self.result.ok ? 'font-semibold text-accent' : 'font-semibold text-danger'}>{self.result.ok ? 'Archivo válido' : 'El archivo no superó la validación'}</p>
+                <p>
+                  {ENGINE_LABEL[self.result.engine ?? ''] ?? self.result.engine} → {self.result.mimeType}, {self.result.width}×{self.result.height} @ {self.result.fps} fps, {self.result.duration.toFixed(2)} s (esperado {self.result.expectedDuration.toFixed(2)} s),
+                  {' '}{formatBytes(self.result.sizeBytes)} en {(self.result.elapsedMs / 1000).toFixed(1)} s.
+                </p>
+                {self.result.issues.map((i, k) => <p key={k} className="text-danger">{i}</p>)}
+                {self.result.notes.map((n, k) => <p key={k} className="text-xs text-muted">{n}</p>)}
+              </>
+            )}
+          </div>
+        )}
+        <Button onClick={copyMarkdown} data-testid="selftest-copy"><ClipboardCheck size={15} /> Copiar informe (Markdown)</Button>
       </Card>
 
       <Card className="space-y-3 p-5">

@@ -27,6 +27,10 @@ export const NameAnimationSchema = z.enum([
   'highlight',
   'flash',
   'colorShift',
+  'drop',
+  'wipe',
+  'swing',
+  'glitch',
 ]);
 export type NameAnimation = z.infer<typeof NameAnimationSchema>;
 

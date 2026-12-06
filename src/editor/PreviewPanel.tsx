@@ -165,8 +165,8 @@ export function PreviewPanel({ project, onTime, seekTo, onDragEdit, className, m
             />
           ))}
         </div>
-        <div className="mt-2 flex items-center justify-between gap-1">
-          <span className="w-20 font-mono text-xs text-muted tabular-nums">{formatClock(t)}</span>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-1 gap-y-2">
+          <span className="w-16 shrink-0 font-mono text-xs whitespace-nowrap text-muted tabular-nums">{formatClock(t)}</span>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => seek(0)} aria-label="Inicio">
               <SkipBack size={16} />
@@ -184,7 +184,7 @@ export function PreviewPanel({ project, onTime, seekTo, onDragEdit, className, m
               <SkipForward size={16} />
             </Button>
           </div>
-          <div className="flex w-20 items-center justify-end gap-1">
+          <div className="flex shrink-0 items-center justify-end gap-1">
             <select
               value={rate}
               onChange={(e) => {

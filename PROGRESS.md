@@ -37,5 +37,11 @@
 - `npm test`: 26 superadas. E2E: 11 superadas.
 - El usuario indicó que la app funcionó en su dispositivo (sin detalles de modelo/navegador).
 
+### Fase 4
+- Informe del usuario (captura de un móvil con Chrome): al subir un clip con nombre de archivo largo, el formulario se salía de la pantalla. Reproducido (1946 px de ancho en un viewport de 390 px) y corregido de forma global; verificado en todas las páginas a 320 y 390 px y con una prueba E2E.
+- Prueba completa de exportación en Diagnóstico (E2E: archivo válido, no deja proyectos y el informe Markdown se copia).
+- Animaciones y plantillas nuevas (pruebas unitarias: terminan en reposo, glitch determinista, las 14 plantillas validan con el esquema).
+- `npm test`: 31 superadas. E2E: 14 superadas.
+
 ### Pendiente
-Ver PLAN.md, fase 4.
+Ejecutar la prueba completa en dispositivos físicos y pegar los informes en COMPATIBILITY.md; WebGPU según esos informes.

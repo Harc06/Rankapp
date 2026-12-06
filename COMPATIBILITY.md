@@ -26,6 +26,10 @@ Códecs detectados en ese Chromium: codifica H.264, VP9 y AV1; **no** HEVC. Deco
 
 Informe del usuario: la app funcionó en su dispositivo (modelo y navegador no especificados), por lo que no se añade a la tabla.
 
+## Cómo añadir un dispositivo
+
+En el dispositivo: *Más → Diagnóstico → Prueba completa de exportación*, escribir el modelo, ejecutar y pulsar «Copiar informe (Markdown)». Pegar el resultado en una sección «Informes de dispositivos» de este archivo. Solo se añaden informes generados así.
+
 ## No probado (esperado según las APIs)
 
 No se ha probado en dispositivos físicos. Lo siguiente es lo esperado, no un resultado:

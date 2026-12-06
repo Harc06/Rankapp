@@ -188,7 +188,7 @@ export function ColorInput({ label, value, onChange }: { label: string; value: s
 
 export function Segmented<T extends string>({ value, options, onChange, className }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
   return (
-    <div className={cn('flex rounded-xl border border-line bg-panel-2 p-1', className)} role="tablist">
+    <div className={cn('flex flex-wrap rounded-xl border border-line bg-panel-2 p-1', className)} role="tablist">
       {options.map((o) => (
         <button
           key={o.value}

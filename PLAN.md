@@ -28,7 +28,9 @@
 6. ✅ IA local opcional (Prompt API del navegador), desactivada por defecto. Solo se verificó la detección de estado; la generación no se ha probado (el modelo no se descarga en el entorno de pruebas).
 7. ✅ Exportación en varios formatos (9:16, 1:1, 4:5, 16:9, 720p, 1440p, 4K, 60 fps) desde Proyectos y la API.
 
-## Fase 4 — Siguiente
-1. Matriz de pruebas en dispositivos físicos y actualización de COMPATIBILITY.md.
-2. Compositor WebGPU/WebGL opcional, solo si se puede verificar en hardware real (con alternativa Canvas 2D).
-3. Más plantillas y animaciones de nombres.
+## Fase 4
+1. Pruebas en dispositivos físicos: ✅ herramienta lista — *Diagnóstico → Prueba completa de exportación* exporta un ranking temporal con el motor real, valida el archivo, limpia lo que crea y copia un informe Markdown. ⏳ Falta que se ejecute en cada dispositivo y se pegue el resultado en COMPATIBILITY.md.
+2. Compositor WebGPU/WebGL: ⏳ sin cambios (no verificable sin GPU). Se usarán los informes de dispositivos (incluyen el adaptador WebGPU) para decidir.
+3. ✅ 4 animaciones de nombres nuevas (caída con rebote, barrido, balanceo, glitch determinista) y 4 plantillas (Cine, Kawaii, Noticias, Glitch tecnológico): 14 en total.
+4. ✅ Móvil: ningún componente se sale de la pantalla (nombres de archivo largos, pestañas del editor, selector de plantillas, controles de reproducción). Prueba E2E a 412 px y comprobación manual a 320 y 390 px.
+5. ✅ Corregido: las imágenes usadas como clip tenían duración 0 y el proyecto no se podía exportar; ahora duran 3 s (recortables).

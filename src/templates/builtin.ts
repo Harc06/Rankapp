@@ -135,5 +135,51 @@ export function builtinTemplates(): Template[] {
         videoArea: { background: '#1d1a16' },
       }),
     ),
+    tpl(
+      'cinema',
+      'Cine',
+      'Negro profundo, tipografía alta y nombres que aparecen con barrido.',
+      patchStyle({
+        canvasBg: '#000000',
+        title: { fontFamily: 'Bebas Neue', headerBg: '#000000', color: '#f5f5f5', topColor: '#f5c518', keywordColor: '#f5c518', size: 0.12, strokeWidth: 0 },
+        numbers: { fontFamily: 'Bebas Neue', colors: ['#f5c518', '#f5f5f5', '#f5f5f5', '#f5f5f5', '#f5f5f5'], strokeWidth: 0.05, highlight: 'color', highlightColor: '#f5c518' },
+        names: { fontFamily: 'Barlow Condensed', fontWeight: 800, uppercase: true, strokeWidth: 0.08, highlightColor: '#f5c518', animation: { type: 'wipe', duration: 0.5, intensity: 1, direction: 'left', easing: 'easeOut' } },
+        videoArea: { background: '#000000' },
+      }),
+    ),
+    tpl(
+      'kawaii',
+      'Kawaii',
+      'Colores pastel y nombres que caen con rebote.',
+      patchStyle({
+        canvasBg: '#ffe4f1',
+        title: { fontFamily: 'Poppins ExtraBold', fontWeight: 800, headerBg: '#ffe4f1', color: '#5a2a49', topColor: '#ff5fa2', keywordColor: '#7b6cff', strokeColor: '#ffffff', size: 0.09 },
+        numbers: { fontFamily: 'Poppins ExtraBold', fontWeight: 800, colors: ['#ff5fa2', '#7b6cff', '#3cc8b4', '#ffb347', '#5a2a49'], strokeColor: '#ffffff', highlight: 'pulse' },
+        names: { fontFamily: 'Poppins ExtraBold', color: '#ffffff', strokeColor: '#5a2a49', highlightColor: '#ff5fa2', animation: { type: 'drop', duration: 0.6, intensity: 1, direction: 'down', easing: 'easeOut' } },
+        videoArea: { background: '#ffe4f1' },
+      }),
+    ),
+    tpl(
+      'news',
+      'Noticias',
+      'Rótulos tipo informativo: franja roja y nombres sobre fondo.',
+      patchStyle({
+        title: { fontFamily: 'Inter Black', fontWeight: 900, headerBg: '#b80d1e', color: '#ffffff', topColor: '#ffffff', keywordColor: '#ffd60a', strokeWidth: 0, size: 0.085 },
+        numbers: { fontFamily: 'Inter Black', fontWeight: 900, colors: ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff'], format: 'hash', highlight: 'background', highlightColor: '#b80d1e' },
+        names: { fontFamily: 'Inter Black', fontWeight: 900, background: 'rgba(184,13,30,0.9)', strokeWidth: 0, animation: { type: 'wipe', duration: 0.4, intensity: 1, direction: 'left', easing: 'easeOut' } },
+      }),
+    ),
+    tpl(
+      'glitch-tech',
+      'Glitch tecnológico',
+      'Verde terminal sobre negro con efecto glitch al revelar.',
+      patchStyle({
+        canvasBg: '#020804',
+        title: { fontFamily: 'Archivo Black', headerBg: '#020804', color: '#d7ffe0', topColor: '#00ff66', keywordColor: '#ff2bd6', shadow: { enabled: true, color: '#00ff66', blur: 0.2, offsetY: 0 } },
+        numbers: { fontFamily: 'Archivo Black', colors: ['#00ff66', '#00ff66', '#00ff66', '#00ff66', '#00ff66'], strokeColor: '#020804', highlight: 'glow', highlightColor: '#ff2bd6' },
+        names: { fontFamily: 'Archivo Black', fontWeight: 400, color: '#d7ffe0', strokeColor: '#020804', highlightColor: '#ff2bd6', animation: { type: 'glitch', duration: 0.6, intensity: 1, direction: 'left', easing: 'linear' } },
+        videoArea: { background: '#020804' },
+      }),
+    ),
   ];
 }

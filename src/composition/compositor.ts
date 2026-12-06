@@ -359,8 +359,19 @@ export class Compositor {
     const ox = x + a.dx * W;
     const oy = cy + a.dy * H;
     ctx.translate(ox, oy);
+    if (a.rotate) ctx.rotate(a.rotate);
     ctx.scale(a.scale, a.scale);
     ctx.translate(-x, -cy);
+    if (a.wipe < 1) {
+      if (a.wipe <= 0) {
+        ctx.restore();
+        return;
+      }
+      const pad = block.fontSize * 0.3;
+      ctx.beginPath();
+      ctx.rect(x - pad, top - pad, (block.width + pad * 2) * a.wipe, totalH + pad * 2);
+      ctx.clip();
+    }
     ctx.font = block.font;
     const fs = block.fontSize;
     if (n.background || a.markerAlpha > 0) {

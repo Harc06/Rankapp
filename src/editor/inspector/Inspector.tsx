@@ -9,7 +9,7 @@ import { importFile } from '@/services/media';
 import { saveTemplateFromProject } from '@/services/templates';
 import { BUILTIN_SFX } from '@/audio/sfx';
 import { bitrateFor } from '@/engines/codecMeta';
-import { effectiveClipDuration, validateReveals } from '@/timeline/timeline';
+import { effectiveClipDuration, sourceDuration, validateReveals } from '@/timeline/timeline';
 import { formatDuration } from '@/utils/format';
 import { toast } from '@/state/toast';
 import { computeLayout } from '@/graphics/layout';
@@ -205,6 +205,10 @@ const ANIMS: { value: NameAnimation; label: string }[] = [
   { value: 'highlight', label: 'Resaltado' },
   { value: 'flash', label: 'Destello' },
   { value: 'colorShift', label: 'Cambio de color' },
+  { value: 'drop', label: 'Caída con rebote' },
+  { value: 'wipe', label: 'Barrido' },
+  { value: 'swing', label: 'Balanceo' },
+  { value: 'glitch', label: 'Glitch' },
 ];
 
 function RevealDelayEditor({ value, onChange }: { value: RevealDelay; onChange: (d: RevealDelay) => void }) {
@@ -325,7 +329,7 @@ function VideoTab({ project, update, clip }: { project: Project; update: Updater
   const va = project.style.videoArea;
   const setVa = useStyle(update, 'videoArea');
   const setClip = (patch: Partial<Clip>, co?: string) => clip && update((p) => ({ ...p, clips: p.clips.map((c) => (c.id === clip.id ? { ...c, ...patch } : c)) }), co ? `clip.${co}.${clip.id}` : undefined);
-  const total = clip?.meta?.duration ?? 0;
+  const total = sourceDuration(clip?.meta ?? null);
   return (
     <div>
       {clip ? (

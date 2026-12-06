@@ -50,9 +50,13 @@ export interface AnimFrame {
   /** Progreso del marcador de resaltado (0..1) y su opacidad. */
   marker: number;
   markerAlpha: number;
+  /** Rotación en radianes alrededor del ancla del texto. */
+  rotate: number;
+  /** Fracción visible de izquierda a derecha (barrido). */
+  wipe: number;
 }
 
-export const IDENTITY_FRAME: AnimFrame = { alpha: 1, scale: 1, dx: 0, dy: 0, reveal: 1, colorMix: 0, flash: 0, marker: 0, markerAlpha: 0 };
+export const IDENTITY_FRAME: AnimFrame = { alpha: 1, scale: 1, dx: 0, dy: 0, reveal: 1, colorMix: 0, flash: 0, marker: 0, markerAlpha: 0, rotate: 0, wipe: 1 };
 
 /** Calcula el estado de animación de un elemento a partir de la edad (segundos desde su aparición). */
 export function animationFrame(a: AnimationSettings, age: number): AnimFrame {
@@ -99,6 +103,31 @@ export function animationFrame(a: AnimationSettings, age: number): AnimFrame {
     case 'colorShift':
       f.colorMix = 1 - e;
       break;
+    case 'drop':
+      // Cae desde arriba y rebota al llegar.
+      f.dy = -(1 - bounceOut(p)) * 0.12 * k;
+      f.alpha = clamp01(p * 5);
+      break;
+    case 'wipe':
+      f.wipe = e;
+      break;
+    case 'swing':
+      // Oscilación amortiguada alrededor del ancla.
+      f.rotate = (1 - p) * Math.sin(p * Math.PI * 4) * 0.35 * k;
+      f.scale = 0.7 + 0.3 * e;
+      f.alpha = clamp01(p * 4);
+      break;
+    case 'glitch': {
+      // Desplazamientos discretos deterministas (dependen solo de la edad, no de Math.random).
+      const step = Math.floor(age * 30);
+      const r = Math.sin(step * 12.9898) * 43758.5453;
+      const jitter = (r - Math.floor(r) - 0.5) * 2;
+      const amp = (1 - p) * k;
+      f.dx = jitter * 0.03 * amp;
+      f.alpha = p < 1 && step % 3 === 1 ? 0.35 : 1;
+      f.colorMix = amp > 0.05 && step % 2 === 0 ? 1 : 0;
+      break;
+    }
   }
   return f;
 }

@@ -2,6 +2,7 @@
  * Análisis de archivos multimedia: metadatos reales (Mediabunny) y comprobación de la capacidad de
  * decodificación del navegador. Nunca se anuncia compatibilidad solo por la extensión.
  */
+import { IMAGE_CLIP_DURATION } from '@/timeline/timeline';
 import type { MediaMeta } from '@/types/project';
 import type { MediaKind } from '@/storage/db';
 
@@ -133,6 +134,7 @@ async function probeImage(file: Blob, thumbWidth: number): Promise<ProbeResult> 
   meta.height = bmp.height;
   meta.hasVideo = true;
   meta.canDecodeVideo = true;
+  meta.duration = IMAGE_CLIP_DURATION;
   const h = Math.round((thumbWidth * bmp.height) / bmp.width);
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(thumbWidth, h) : Object.assign(document.createElement('canvas'), { width: thumbWidth, height: h });
   const ctx = c.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;

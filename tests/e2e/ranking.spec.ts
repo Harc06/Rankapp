@@ -237,3 +237,52 @@ test('IA local: desactivada por defecto y, al activarla, informa del estado real
   if (!hasApi) await expect(status).toContainText('no ofrece IA integrada');
   else await expect(status).not.toContainText('no ofrece IA integrada');
 });
+
+test('móvil: un nombre de archivo largo no desborda la pantalla @mobile', async ({ page }, info) => {
+  const long = path.join(OUT, 'v14044g50000dc30hgfog65uoh6e6g2g-nombre-muy-largo-sin-espacios.mov');
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.copyFileSync(path.join(MEDIA, '03.mov'), long);
+  await page.goto('/#/quick');
+  await page.getByTestId('file-input').setInputFiles([long]);
+  await expect(page.getByTestId('clip-name-1')).toBeVisible({ timeout: 30_000 });
+  const overflow = async () =>
+    page.evaluate(() => {
+      const W = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('body *')]
+        .filter((e) => {
+          const r = e.getBoundingClientRect();
+          if (!(r.width > 0 && r.right > W + 1)) return false;
+          for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+            const ox = getComputedStyle(a).overflowX;
+            if ((ox === 'auto' || ox === 'scroll') && a.clientWidth <= W) return false;
+          }
+          return true;
+        })
+        .map((e) => `${e.tagName}.${String(e.className).slice(0, 50)}`)
+        .slice(0, 5);
+    });
+  expect(await overflow(), `ancho ${info.project.name}`).toEqual([]);
+  const id = await page.evaluate(async () => (await (window as any).RankingStudio.listProjects())[0].id);
+  await page.goto(`/#/editor/${id}`);
+  await expect(page.getByTestId('play-toggle')).toBeVisible();
+  expect(await overflow()).toEqual([]);
+});
+
+test('diagnóstico: la prueba completa exporta, valida y limpia lo que crea', async ({ page }) => {
+  await page.goto('/#/diagnostics');
+  await page.getByTestId('selftest-res').selectOption('720x1280x30');
+  await page.getByTestId('selftest-device').fill('Chromium de pruebas');
+  const before = await page.evaluate(async () => ({ p: (await (window as any).RankingStudio.listProjects()).length }));
+  await page.getByTestId('selftest-run').click();
+  const res = page.getByTestId('selftest-result');
+  await expect(res).toBeVisible({ timeout: 120_000 });
+  await expect(res).toContainText('Archivo válido');
+  await expect(res).toContainText('720×1280');
+  const after = await page.evaluate(async () => ({ p: (await (window as any).RankingStudio.listProjects()).length }));
+  expect(after.p).toBe(before.p);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByTestId('selftest-copy').click();
+  const md: string = await page.evaluate(() => navigator.clipboard.readText());
+  expect(md).toContain('### Chromium de pruebas');
+  expect(md).toContain('Prueba completa: VÁLIDA');
+});

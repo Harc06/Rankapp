@@ -176,7 +176,7 @@ export default function EditorPage() {
   );
 
   const tabs = (
-    <div className="flex gap-1 overflow-x-auto border-b border-line px-2 py-1.5">
+    <div className="flex flex-wrap gap-1 border-b border-line px-2 py-1.5">
       {INSPECTOR_TABS.map((t) => (
         <button key={t.id} onClick={() => setTab(t.id)} className={cn('rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap', tab === t.id ? 'bg-panel-3 text-text' : 'text-muted hover:text-text')}>
           {t.label}
@@ -219,7 +219,7 @@ export default function EditorPage() {
         <div className="shrink-0 border-b border-line bg-bg px-2 py-3">
           <PreviewPanel project={project} onTime={setTime} seekTo={seekTo} onDragEdit={update} maxHeight="38dvh" />
         </div>
-        <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-line bg-panel px-2 py-1.5">
+        <div className="flex shrink-0 flex-wrap gap-1 border-b border-line bg-panel px-2 py-1.5">
           {([{ id: 'clips', label: 'Clips' }, { id: 'template', label: 'Plantilla' }, ...INSPECTOR_TABS] as { id: MobileTab; label: string }[]).map((t) => (
             <button key={t.id} onClick={() => setMobileTab(t.id)} className={cn('rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap', mobileTab === t.id ? 'bg-accent text-accent-ink' : 'text-muted')}>
               {t.label}

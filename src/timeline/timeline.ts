@@ -42,9 +42,17 @@ export interface Timeline {
 }
 
 export const MIN_CLIP_DURATION = 0.1;
+/** Una imagen no tiene duración propia: se muestra este tiempo (recortable desde el clip). */
+export const IMAGE_CLIP_DURATION = 3;
+
+export function sourceDuration(meta: Clip['meta']): number {
+  if (!meta) return 0;
+  if (meta.duration > 0) return meta.duration;
+  return meta.mimeType.startsWith('image/') ? IMAGE_CLIP_DURATION : 0;
+}
 
 export function effectiveSourceRange(clip: Clip): { start: number; end: number } | null {
-  const total = clip.meta?.duration ?? 0;
+  const total = sourceDuration(clip.meta);
   if (!(total > 0)) return null;
   const start = Math.min(Math.max(0, clip.trimStart), total);
   const endRaw = clip.trimEnd == null ? total : Math.min(clip.trimEnd, total);

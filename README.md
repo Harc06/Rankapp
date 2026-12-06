@@ -35,13 +35,14 @@ Requisitos: Node 22+. Para generar los clips sintéticos de prueba hace falta `f
 - Texto con *resaltado*, colores por palabra, coloreado automático de «TOP N» y palabra clave, emojis (segmentación por grafemas), 7 fuentes OFL incluidas e importación de fuentes propias.
 - Audio: volumen por clip, normalización, limitador, música en bucle con fundidos, *ducking*, efectos de sonido sintetizados localmente, grabación de narración.
 - **Exportación**: MP4 H.264 + AAC por defecto (WebCodecs + Mediabunny, en Web Worker cuando es posible, escritura en streaming a OPFS), validación del archivo resultante, alternativa MediaRecorder (WebM honesto si el navegador no graba MP4) y conversión opcional con FFmpeg WASM.
-- 10 plantillas incluidas, plantillas propias (JSON versionado), canales, generador de metadatos de publicación basado en reglas (sin IA simulada).
+- 14 plantillas incluidas, plantillas propias (JSON versionado), canales, generador de metadatos de publicación basado en reglas (sin IA simulada).
 - **Producción masiva**: carpetas, grupos de archivos, ZIP, manifiesto JSON v1, CSV, tabla editable y pegado desde Excel/Sheets.
 - **Cola persistente** (IndexedDB): pendiente → preparando → procesando → codificando → finalizando → completado / cancelado / interrumpido / error. Al reabrir, lo que estaba en curso se marca como interrumpido.
 - Exportaciones guardadas localmente, descarga individual, «Guardar como», compartir, ZIP de resultados sin recomprimir.
 - Proyectos portables (JSON ligero / ZIP completo con medios) y copias de seguridad.
 - **Varios formatos** a la vez desde Proyectos (9:16, 1:1, 4:5, 16:9, 720p, 1440p, 4K, 60 fps).
 - Fuente de emojis incluida opcional (Noto Color Emoji) e IA local opcional del navegador (desactivada por defecto).
+- Prueba completa de exportación en Diagnóstico con informe copiable (para documentar dispositivos reales).
 - Diagnóstico de capacidades real y prueba de rendimiento opcional.
 - API JavaScript `window.RankingStudio` (ver la sección *Ayuda y API* dentro de la app).
 

@@ -29,12 +29,12 @@ export function TemplatePicker({ value, onChange, layout = 'scroll' }: { value: 
   const templates = useLiveQuery(() => db.templates.toArray(), []) ?? [];
   const sorted = [...templates].sort((a, b) => Number(b.favorite) - Number(a.favorite) || Number(b.builtin) - Number(a.builtin) || a.name.localeCompare(b.name));
   return (
-    <div className={cn(layout === 'scroll' ? '-mx-1 flex gap-2 overflow-x-auto px-1 pb-2' : 'grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4')}>
+    <div className={cn(layout === 'scroll' ? 'grid grid-cols-3 gap-2 sm:grid-cols-4' : 'grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4')}>
       {sorted.map((t) => (
         <button
           key={t.id}
           onClick={() => onChange(t)}
-          className={cn('w-32 shrink-0 rounded-xl border p-1.5 text-left transition-colors', layout === 'grid' && 'w-auto', value === t.id ? 'border-accent bg-accent/5' : 'border-line hover:border-line-2')}
+          className={cn('min-w-0 rounded-xl border p-1.5 text-left transition-colors', value === t.id ? 'border-accent bg-accent/5' : 'border-line hover:border-line-2')}
           data-testid={`template-${t.id}`}
         >
           <TemplateSwatch t={t} />

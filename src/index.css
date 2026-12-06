@@ -57,6 +57,19 @@ body {
   font-family: var(--font-sans);
   font-weight: 500;
   overscroll-behavior: none;
+  overflow-wrap: break-word;
+}
+/* Los hijos de cuadrículas y flex no deben crecer más que su columna por textos largos
+   (p. ej. nombres de archivo sin espacios): así nada se sale de la pantalla del móvil. */
+.grid > *,
+.flex > .flex-1 {
+  min-width: 0;
+}
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
 }
 * {
   scrollbar-width: thin;
