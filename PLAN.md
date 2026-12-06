@@ -19,11 +19,16 @@
 - Proyectos portables y API `window.RankingStudio`.
 - Pruebas Vitest y Playwright E2E con exportaciones reales.
 
-## Fase 3 — Pendiente / siguientes pasos
-1. Pruebas en dispositivos físicos (iPhone/iPad Safari, Android Chrome, Firefox, Safari macOS) y actualización de COMPATIBILITY.md con resultados reales.
-2. ~~Despliegue en Netlify~~ ✅ hecho: https://rankapp.netlify.app
-3. Dividir el paquete principal (~1,1 MB por Mediabunny) para acelerar la primera carga.
-4. Composición acelerada con WebGPU/WebGL opcional (hoy Canvas 2D).
-5. Fuente de emoji incluida opcional para un resultado idéntico entre plataformas.
-6. IA local opcional (secundaria): sugerencias de títulos/nombres con un modelo en el navegador, desactivada por defecto.
-7. Exportación simultánea en varias resoluciones y aspectos desde la cola.
+## Fase 3
+1. Pruebas en dispositivos físicos: el usuario confirmó que la app funciona en su dispositivo (modelo y navegador no especificados). Falta una matriz por plataforma con resultados.
+2. ✅ Despliegue en Netlify: https://rankapp.netlify.app
+3. ✅ Paquete principal dividido: Mediabunny se carga bajo demanda (1148 kB → 536 kB; gzip 330 → 169 kB).
+4. ✅ (parcial) Composición más rápida: se midió el reparto de tiempo y el coste estaba en `drawImage` del vídeo con `clip()` y suavizado bicúbico. Camino rápido con rectángulo de origen y calidad adaptativa: composición 6,8 → 5,8 s (1080p) y 22,6 → 19,0 s (4K) en el entorno de pruebas sin GPU. **No** se implementó un compositor WebGPU: en este entorno no hay adaptador WebGPU y no se puede verificar; queda pendiente para cuando se pueda probar en hardware real.
+5. ✅ Fuente de emoji incluida opcional (Noto Color Emoji, subconjuntos bajo demanda).
+6. ✅ IA local opcional (Prompt API del navegador), desactivada por defecto. Solo se verificó la detección de estado; la generación no se ha probado (el modelo no se descarga en el entorno de pruebas).
+7. ✅ Exportación en varios formatos (9:16, 1:1, 4:5, 16:9, 720p, 1440p, 4K, 60 fps) desde Proyectos y la API.
+
+## Fase 4 — Siguiente
+1. Matriz de pruebas en dispositivos físicos y actualización de COMPATIBILITY.md.
+2. Compositor WebGPU/WebGL opcional, solo si se puede verificar en hardware real (con alternativa Canvas 2D).
+3. Más plantillas y animaciones de nombres.

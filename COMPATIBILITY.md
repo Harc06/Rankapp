@@ -20,6 +20,12 @@ Entorno: contenedor Linux, Chromium 158.0.8127.88 (el que trae Playwright 1.63.0
 
 Códecs detectados en ese Chromium: codifica H.264, VP9 y AV1; **no** HEVC. Decodifica H.264, VP9, AV1, AAC y Opus.
 
+| Variantes 1:1 y 16:9 desde la cola | MP4 válidos con las dimensiones pedidas. |
+| Fuente de emojis incluida | Subconjuntos de Noto Color Emoji cargados; exportación válida. |
+| IA local (Prompt API) | La API existe; estado `downloadable`. **No** se probó la generación. |
+
+Informe del usuario: la app funcionó en su dispositivo (modelo y navegador no especificados), por lo que no se añade a la tabla.
+
 ## No probado (esperado según las APIs)
 
 No se ha probado en dispositivos físicos. Lo siguiente es lo esperado, no un resultado:
@@ -35,7 +41,8 @@ No se ha probado en dispositivos físicos. Lo siguiente es lo esperado, no un re
 ## Limitaciones conocidas
 
 - Composición en Canvas 2D (no WebGPU/WebGL); la app detecta WebGPU pero no lo usa para renderizar.
-- Los emojis dependen de las fuentes de emoji del sistema (no se incluye una fuente de emoji).
+- Por defecto los emojis usan la fuente del sistema; para un resultado idéntico entre dispositivos, activar «Emojis: Incluidos (Noto)» (descarga adicional).
+- IA local: solo en navegadores con la Prompt API (Chrome reciente); requiere descargar el modelo del navegador.
 - FFmpeg WASM: límite práctico de 2 GB por archivo; lento en móviles; ~31 MB de descarga la primera vez.
 - Las zonas seguras de cada plataforma son aproximaciones editables.
 - El trabajo de la cola solo avanza con la pestaña abierta; al cerrarla, el trabajo en curso queda «Interrumpido».

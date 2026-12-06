@@ -21,5 +21,21 @@
 - Desplegada en https://rankapp.netlify.app (proyecto Netlify `rankapp`). Verificado en producción: cabeceras COOP/COEP/CORP y CSP, motores WASM servidos como `application/wasm`, y las 8 pruebas E2E superadas contra la URL pública (incluida la exportación MP4 real, MediaRecorder y la conversión FFmpeg).
 - Corregido: el manifiesto PWA se servía como `application/octet-stream`.
 
+### Fase 3 (hecho y verificado en Chromium 158 sin GPU)
+- Variantes de formato desde la cola (prueba E2E: 1:1 y 16:9 validados con `ffprobe`).
+- Fuente de emojis incluida opcional (prueba E2E: se cargan los subconjuntos y la exportación es válida).
+- IA local: desactivada por defecto; al activarla informa del estado real (`downloadable` en este Chromium). Generación no probada.
+- Bundle principal 1148 kB → 536 kB.
+- Reparto de tiempos en las notas de cada exportación WebCodecs. Medición (5 clips, fundido cruzado, 14,5 s):
+
+| Resolución | Antes | Después |
+| --- | --- | --- |
+| 1080×1920 | total 8,2 s (composición 6,8 s) | total 7,1 s (composición 5,8 s) |
+| 2160×3840 | total 25,3 s (composición 22,6 s) | total 21,3 s (composición 19,0 s) |
+
+- Perfilado por ablación: el vídeo (`drawImage`) suponía ~85 % del coste de composición; encabezado, números y nombres apenas cuentan.
+- `npm test`: 26 superadas. E2E: 11 superadas.
+- El usuario indicó que la app funcionó en su dispositivo (sin detalles de modelo/navegador).
+
 ### Pendiente
-Ver PLAN.md, fase 3. No se ha probado en dispositivos físicos.
+Ver PLAN.md, fase 4.

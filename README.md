@@ -40,6 +40,8 @@ Requisitos: Node 22+. Para generar los clips sintéticos de prueba hace falta `f
 - **Cola persistente** (IndexedDB): pendiente → preparando → procesando → codificando → finalizando → completado / cancelado / interrumpido / error. Al reabrir, lo que estaba en curso se marca como interrumpido.
 - Exportaciones guardadas localmente, descarga individual, «Guardar como», compartir, ZIP de resultados sin recomprimir.
 - Proyectos portables (JSON ligero / ZIP completo con medios) y copias de seguridad.
+- **Varios formatos** a la vez desde Proyectos (9:16, 1:1, 4:5, 16:9, 720p, 1440p, 4K, 60 fps).
+- Fuente de emojis incluida opcional (Noto Color Emoji) e IA local opcional del navegador (desactivada por defecto).
 - Diagnóstico de capacidades real y prueba de rendimiento opcional.
 - API JavaScript `window.RankingStudio` (ver la sección *Ayuda y API* dentro de la app).
 

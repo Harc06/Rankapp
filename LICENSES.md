@@ -23,6 +23,8 @@ Ranking Studio incluye o carga los siguientes componentes. Las versiones son las
 
 Incluidas mediante `@fontsource/*` 5.3.0: Anton, Archivo Black, Montserrat, Poppins, Bebas Neue, Barlow Condensed, Inter. Licencias en `node_modules/@fontsource/<fuente>/LICENSE`.
 
+Noto Color Emoji (Google) mediante `@fontsource/noto-color-emoji` 5.3.4, OFL 1.1; solo se descarga si el proyecto activa «Emojis incluidos».
+
 ## Efectos de sonido
 
 Los efectos incluidos (pop, click, ding, whoosh, impact, reveal, drumroll) se **sintetizan en el navegador** con código propio (`src/audio/sfx.ts`); no se distribuyen grabaciones de terceros.
