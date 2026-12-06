@@ -1,0 +1,10 @@
+public/engines/
+node_modules/
+dist/
+dev-dist/
+test-results/
+playwright-report/
+tests/fixtures/media/
+tests/output/
+*.tsbuildinfo
+.DS_Store
