@@ -34,6 +34,7 @@
     "@zip.js/zip.js": "^2.25.1",
     "clsx": "^2.1.1",
     "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^1.88.0",
     "mediabunny": "^1.66.5",
     "papaparse": "^5.7.1",
