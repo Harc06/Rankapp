@@ -29,6 +29,7 @@
     "@fontsource/bebas-neue": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/noto-color-emoji": "^5.3.4",
     "@fontsource/poppins": "^5.3.0",
     "@mediabunny/aac-encoder": "^1.66.5",
     "@zip.js/zip.js": "^2.25.1",

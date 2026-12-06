@@ -9,6 +9,7 @@ function patchStyle(patch: StylePatch): RankingStyle {
   const base = defaultStyle();
   return {
     canvasBg: patch.canvasBg ?? base.canvasBg,
+    emojiFont: base.emojiFont,
     title: { ...base.title, ...patch.title },
     subtitle: { ...base.subtitle, ...patch.subtitle },
     numbers: { ...base.numbers, ...patch.numbers },

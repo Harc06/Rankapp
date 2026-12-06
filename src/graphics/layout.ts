@@ -2,6 +2,7 @@
  * Cálculo de la disposición de título, números y nombres en coordenadas normalizadas.
  * Toda medida se deriva del tamaño del lienzo: al cambiar de resolución se mantienen las proporciones.
  */
+import { getFontEpoch } from '@/core/fonts';
 import type { NumberFormat, Project } from '@/types/project';
 import { canvasFont } from '@/core/fonts';
 import { fitText, resolveWordColors, splitWords, type Ctx2D, type TextBlockLayout } from './text';
@@ -65,6 +66,7 @@ const cache = new Map<string, RankingLayout>();
 
 export function layoutKey(project: Project, width: number, height: number): string {
   return JSON.stringify([
+    getFontEpoch(),
     width,
     height,
     project.title,

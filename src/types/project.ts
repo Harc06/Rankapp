@@ -156,6 +156,8 @@ export const RankingStyleSchema = z.object({
   numbers: NumberStyleSchema,
   names: NameStyleSchema,
   videoArea: VideoAreaSchema,
+  /** «bundled»: usa la fuente Noto Color Emoji incluida (mismo resultado en todos los dispositivos). */
+  emojiFont: z.enum(['system', 'bundled']).default('system'),
 });
 export type RankingStyle = z.infer<typeof RankingStyleSchema>;
 

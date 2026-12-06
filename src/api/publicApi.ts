@@ -10,8 +10,7 @@ import { assignMediaToProject } from '@/editor/clipAssign';
 import { useSettings } from '@/services/settings';
 import { useQueue } from '@/queue/queue';
 import { exportBlob } from '@/services/exports';
-import { draftsFromManifest, parseCsv, parseManifestJson, fileKey, type Manifest } from '@/batch/batch';
-import { materializeDrafts } from '@/batch/materialize';
+import type { Manifest } from '@/batch/batch';
 import { getCapabilities } from '@/compatibility/capabilities';
 import { runExport } from '@/engines';
 import { getCompositionStateAtTime, buildTimeline } from '@/timeline/timeline';
@@ -32,7 +31,7 @@ export interface RankingStudioApi {
   applyManifest(manifest: Manifest | string, files: File[], opts?: { format?: 'json' | 'csv'; enqueue?: boolean }): Promise<{ projectIds: string[]; errors: string[] }>;
   listTemplates(): Promise<{ id: string; name: string }[]>;
   /** Añade proyectos a la cola persistente. */
-  enqueue(projectIds: string[]): Promise<string[]>;
+  enqueue(projectIds: string[], opts?: { variants?: { label: string; width: number; height: number; fps: number }[] }): Promise<string[]>;
   /** Exporta un proyecto directamente (sin cola) y devuelve el Blob resultante. */
   exportProject(id: string, opts?: { onProgress?: (p: number) => void; signal?: AbortSignal }): Promise<{ blob: Blob | null; mimeType: string; duration: number; validationOk: boolean }>;
   queueStatus(): Promise<{ id: string; projectId: string; status: string; progress: number; error: string | null }[]>;
@@ -69,6 +68,8 @@ export function createApi(): RankingStudioApi {
       return { project: next, warnings: [...r.errors, ...res.warnings] };
     },
     async applyManifest(manifest, files, opts = {}) {
+      const { draftsFromManifest, parseCsv, parseManifestJson, fileKey } = await import('@/batch/batch');
+      const { materializeDrafts } = await import('@/batch/materialize');
       const m = typeof manifest === 'string' ? (opts.format === 'csv' ? parseCsv(manifest) : parseManifestJson(manifest)) : parseManifestJson(JSON.stringify(manifest));
       const map = new Map(files.map((f) => [fileKey(f), f]));
       const [templates, channels] = await Promise.all([db.templates.toArray(), db.channels.toArray()]);
@@ -80,7 +81,7 @@ export function createApi(): RankingStudioApi {
       return { projectIds: r.projects.map((p) => p.id), errors };
     },
     listTemplates: async () => (await db.templates.toArray()).map((t) => ({ id: t.id, name: t.name })),
-    enqueue: (ids) => useQueue.getState().enqueue(ids),
+    enqueue: (ids, opts) => useQueue.getState().enqueue(ids, { variants: opts?.variants }),
     async exportProject(id, opts = {}) {
       const p = await db.projects.get(id);
       if (!p) throw new Error(`Proyecto no encontrado: ${id}`);

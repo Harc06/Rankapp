@@ -5,7 +5,7 @@
  */
 import type { Project } from '@/types/project';
 import { PreviewPlayer, type MediaResolver } from '@/rendering/player';
-import { bitrateFor, ExportError } from '@/engines/codecs';
+import { bitrateFor, ExportError } from '@/engines/codecMeta';
 import type { ExportProgress } from '@/engines/webcodecs/exportCore';
 
 export interface RecorderResult {
@@ -45,6 +45,9 @@ export async function runMediaRecorderExport(project: Project, resolve: MediaRes
   const notes = ['Grabado en tiempo real con MediaRecorder (el navegador no ofrece WebCodecs completo). La duración del proceso es igual a la del video.'];
   try {
     await document.fonts.ready;
+    const { emojiFilesForProject } = await import('@/core/emojiFont');
+    const { loadFontFiles } = await import('@/core/fonts');
+    await loadFontFiles(emojiFilesForProject(project));
     await player.ready();
     await player.seek(0);
     const stream = canvas.captureStream(fps);

@@ -2,7 +2,7 @@
  * Detección de capacidades en tiempo de ejecución. Se basa en APIs y pruebas reales
  * (isConfigSupported, creación de contextos, validación WASM), nunca en el modelo del dispositivo.
  */
-import { canDecodeAudio, canDecodeVideo, canEncodeAudio, canEncodeVideo, type VideoCodec } from 'mediabunny';
+import type { VideoCodec } from 'mediabunny';
 
 export type Profile = 'basic' | 'standard' | 'high' | 'pro';
 export type RecommendedEngine = 'webcodecs-worker' | 'webcodecs-main' | 'mediarecorder' | 'none';
@@ -214,6 +214,7 @@ async function detect(): Promise<Capabilities> {
   const audioEncode: Record<string, boolean> = {};
   const audioDecode: Record<string, boolean> = {};
   const vcodecs: VideoCodec[] = ['avc', 'hevc', 'vp9', 'av1'];
+  const { canDecodeAudio, canDecodeVideo, canEncodeAudio, canEncodeVideo } = await import('mediabunny');
   if (webcodecs.videoEncoder) for (const c of vcodecs) videoEncode[c] = await canEncodeVideo(c, { width: 1080, height: 1920, bitrate: 10e6, frameRate: 30 }).catch(() => false);
   if (webcodecs.videoDecoder) for (const c of vcodecs) videoDecode[c] = await canDecodeVideo(c).catch(() => false);
   if (webcodecs.audioEncoder) for (const c of ['aac', 'opus'] as const) audioEncode[c] = await canEncodeAudio(c, { numberOfChannels: 2, sampleRate: 48000, bitrate: 192000 }).catch(() => false);
@@ -315,7 +316,7 @@ export const ENGINE_LABEL: Record<string, string> = {
 
 /** Prueba de rendimiento real (solo bajo demanda): codifica un clip sintético y mide la velocidad. */
 export async function runEncodeBenchmark(width: number, height: number, fps: number, seconds: number, onProgress?: (p: number) => void) {
-  const { Output, Mp4OutputFormat, BufferTarget, CanvasSource } = await import('mediabunny');
+  const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, canEncodeVideo } = await import('mediabunny');
   const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(width, height) : Object.assign(document.createElement('canvas'), { width, height });
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
   const codecs: VideoCodec[] = ['avc', 'vp9', 'av1', 'hevc'];

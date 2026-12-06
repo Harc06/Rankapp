@@ -8,12 +8,14 @@ import { db } from '@/storage/db';
 import { importFile } from '@/services/media';
 import { saveTemplateFromProject } from '@/services/templates';
 import { BUILTIN_SFX } from '@/audio/sfx';
-import { bitrateFor } from '@/engines/codecs';
+import { bitrateFor } from '@/engines/codecMeta';
 import { effectiveClipDuration, validateReveals } from '@/timeline/timeline';
 import { formatDuration } from '@/utils/format';
 import { toast } from '@/state/toast';
 import { computeLayout } from '@/graphics/layout';
 import { generatePublishMeta } from '@/services/publishMeta';
+import { useSettings } from '@/services/settings';
+import { LocalAiPanel } from './LocalAiPanel';
 
 export type InspectorTab = 'title' | 'numbers' | 'names' | 'video' | 'audio' | 'export' | 'publish';
 
@@ -258,6 +260,13 @@ function NamesTab({ project, update }: { project: Project; update: Updater }) {
         <Slider label="Tamaño (relativo al número)" min={0.25} max={1.2} value={s.size} onChange={(size) => set({ size }, 'size')} />
         <Slider label="Máximo de líneas" min={1} max={3} step={1} value={s.maxLines} onChange={(maxLines) => set({ maxLines }, 'ml')} format={(v) => String(v)} />
         <Switch label="Mayúsculas" checked={s.uppercase} onChange={(uppercase) => set({ uppercase })} />
+        <Field label="Emojis (título y nombres)" hint="«Incluidos» usa Noto Color Emoji (OFL) para que se vean igual en cualquier dispositivo. Solo se descarga la parte de la fuente que contiene tus emojis.">
+          <Segmented
+            value={project.style.emojiFont ?? 'system'}
+            onChange={(emojiFont) => update((p) => ({ ...p, style: { ...p.style, emojiFont } }))}
+            options={[{ value: 'system', label: 'Del sistema' }, { value: 'bundled', label: 'Incluidos (Noto)' }]}
+          />
+        </Field>
       </Section>
       <Section title="Colores">
         <ColorInput label="Color" value={s.color} onChange={(color) => set({ color }, 'c')} />
@@ -689,6 +698,7 @@ function ExportTab({ project, update }: { project: Project; update: Updater }) {
 
 function PublishTab({ project, update }: { project: Project; update: Updater }) {
   const m = project.publish;
+  const localAi = useSettings((s) => s.settings.localAi);
   const set = (patch: Partial<Project['publish']>) => update((p) => ({ ...p, publish: { ...p.publish, ...patch } }), 'publish');
   const copy = async (t: string) => {
     await navigator.clipboard?.writeText(t).catch(() => {});
@@ -710,6 +720,7 @@ function PublishTab({ project, update }: { project: Project; update: Updater }) 
           Rellenar a partir del ranking
         </Button>
         <p className="text-[11px] text-faint">Genera textos con reglas a partir del título y los nombres (no usa inteligencia artificial ni servicios externos). Puedes editarlos libremente.</p>
+        {localAi && <LocalAiPanel project={project} update={update} />}
         {fields.map((f) => (
           <Field key={f.key} label={f.label}>
             <div className="relative">

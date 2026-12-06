@@ -23,6 +23,8 @@ export interface FontFileDescriptor {
   weight: number;
   url: string;
   unicodeRange?: string;
+  /** Rango de pesos (p. ej. «100 900») para evitar la negrita sintética. */
+  weightRange?: string;
 }
 
 const LATIN =
@@ -68,8 +70,22 @@ export const BUILTIN_FONTS: FontOption[] = [
 export const EMOJI_FALLBACK =
   '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", "Segoe UI Symbol", sans-serif';
 
+/** Familia interna para la fuente de emoji incluida (no colisiona con una «Noto Color Emoji» del sistema). */
+export const BUNDLED_EMOJI_FAMILY = 'RS Noto Emoji';
+let bundledEmoji = false;
+/** Lo fija el compositor según el proyecto antes de medir o dibujar. */
+export function setBundledEmoji(on: boolean) {
+  bundledEmoji = on;
+}
+
+/** Aumenta cada vez que se registran fuentes nuevas: invalida las cachés de maquetación. */
+let fontEpoch = 0;
+export function getFontEpoch() {
+  return fontEpoch;
+}
+
 export function fontStack(family: string): string {
-  return `"${family}", ${EMOJI_FALLBACK}`;
+  return `"${family}", ${bundledEmoji ? `"${BUNDLED_EMOJI_FAMILY}", ` : ''}${EMOJI_FALLBACK}`;
 }
 
 export function canvasFont(family: string, weight: number, sizePx: number): string {
@@ -103,12 +119,13 @@ export async function loadFontFiles(files: FontFileDescriptor[], baseUrl?: strin
       let p = loaded.get(key);
       if (!p) {
         const face = new FontFace(f.family, `url(${JSON.stringify(url)})`, {
-          weight: String(f.weight),
+          weight: f.weightRange ?? String(f.weight),
           style: 'normal',
           ...(f.unicodeRange ? { unicodeRange: f.unicodeRange } : {}),
         });
         p = face.load().then((ff) => {
           set.add(ff);
+          fontEpoch++;
         });
         p.catch(() => loaded.delete(key));
         loaded.set(key, p);
@@ -125,6 +142,7 @@ export async function loadFontData(family: string, weight: number, data: ArrayBu
   const face = new FontFace(family, data, { weight: String(weight) });
   await face.load();
   set.add(face);
+  fontEpoch++;
 }
 
 export function filesForFamilies(families: Iterable<string>): FontFileDescriptor[] {

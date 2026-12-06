@@ -3,6 +3,7 @@
  * Se usa idéntico en la vista previa (HTMLCanvas + <video>) y en la exportación
  * (OffscreenCanvas + VideoFrame decodificados por WebCodecs), garantizando fidelidad.
  */
+import { setBundledEmoji } from '@/core/fonts';
 import type { ClipTransform, FitMode, Project } from '@/types/project';
 import type { CompositionState, LayerRef } from '@/timeline/timeline';
 import { canvasFont } from '@/core/fonts';
@@ -57,11 +58,13 @@ export class Compositor {
   }
 
   layout(ctx: Ctx2D, project: Project, W: number, H: number): RankingLayout {
+    setBundledEmoji(project.style.emojiFont === 'bundled');
     return computeLayout(ctx, project, W, H);
   }
 
   draw(ctx: Ctx2D, project: Project, state: CompositionState, frames: Frames, W: number, H: number, opts: CompositorOptions = {}) {
     const s = project.style;
+    setBundledEmoji(s.emojiFont === 'bundled');
     const L = computeLayout(ctx, project, W, H);
     ctx.save();
     ctx.globalAlpha = 1;

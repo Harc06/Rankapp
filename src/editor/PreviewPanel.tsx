@@ -1,3 +1,4 @@
+import { loadFontFiles } from '@/core/fonts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, SkipBack, SkipForward, ChevronLeft, ChevronRight, Grid3x3, Move } from 'lucide-react';
 import type { Project } from '@/types/project';
@@ -55,6 +56,26 @@ export function PreviewPanel({ project, onTime, seekTo, onDragEdit, className, m
   useEffect(() => {
     playerRef.current?.setProject(project);
   }, [project]);
+
+  // Fuente de emoji incluida: carga solo los subconjuntos necesarios y vuelve a dibujar.
+  const emojiKey = project.style.emojiFont === 'bundled' ? JSON.stringify([project.title, project.subtitle, project.intro.text, project.outro.text, project.clips.map((c) => c.name)]) : '';
+  useEffect(() => {
+    if (!emojiKey) return;
+    let alive = true;
+    void import('@/core/emojiFont').then(async ({ emojiFilesForProject }) => {
+      const files = emojiFilesForProject(project);
+      if (!files.length) return;
+      await loadFontFiles(files);
+      if (alive) {
+        playerRef.current?.setProject(project);
+        void playerRef.current?.seek(playerRef.current.currentTime);
+      }
+    }).catch((e) => console.warn('[emoji]', e));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [emojiKey]);
 
   useEffect(() => {
     playerRef.current?.setGuides(guides ? { safe: safeZoneOf(settings), showGrid: true } : null);

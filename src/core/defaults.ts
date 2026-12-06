@@ -28,6 +28,7 @@ export const CLASSIC_NUMBER_COLORS = [
 export function defaultStyle(): RankingStyle {
   return {
     canvasBg: '#000000',
+    emojiFont: 'system',
     title: {
       fontFamily: 'Anton',
       fontWeight: 400,

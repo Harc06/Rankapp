@@ -6,11 +6,12 @@
 import { create } from 'zustand';
 import { db, type QueueJob } from '@/storage/db';
 import { runExport, type EngineId } from '@/engines';
-import { ExportError } from '@/engines/codecs';
+import { ExportError } from '@/engines/codecMeta';
 import type { ExportProgress } from '@/engines/webcodecs/exportCore';
 import { finalizeExport, newExportId, opfsExportName } from '@/services/exports';
 import { uid } from '@/utils/id';
 import { useSettings } from '@/services/settings';
+import { applyVariant, type ExportVariant } from '@/services/variants';
 
 export interface ActiveJob {
   jobId: string;
@@ -36,7 +37,7 @@ interface QueueState {
   active: ActiveJob | null;
   lastFailure: JobFailure | null;
   lastCompleted: { jobId: string; exportId: string } | null;
-  enqueue: (projectIds: string[], opts?: { front?: boolean; start?: boolean }) => Promise<string[]>;
+  enqueue: (projectIds: string[], opts?: { front?: boolean; start?: boolean; variants?: ExportVariant[] }) => Promise<string[]>;
   start: () => void;
   cancel: (jobId: string) => Promise<void>;
   remove: (jobId: string) => Promise<void>;
@@ -72,28 +73,33 @@ export const useQueue = create<QueueState>((set, get) => ({
     const maxOrder = Math.max(0, ...jobs.map((j) => j.order));
     const ids: string[] = [];
     let k = 0;
+    const variants: (ExportVariant | null)[] = opts.variants?.length ? opts.variants : [null];
+    const total = projectIds.length * variants.length;
     for (const pid of projectIds) {
       const p = await db.projects.get(pid);
       if (!p) continue;
-      const id = uid('job');
-      ids.push(id);
-      await db.queue.put({
-        id,
-        projectId: pid,
-        projectName: p.name,
-        order: opts.front ? minOrder - projectIds.length + k : maxOrder + 1 + k,
-        status: 'pending',
-        createdAt: Date.now(),
-        startedAt: null,
-        finishedAt: null,
-        progress: 0,
-        stage: '',
-        error: null,
-        exportId: null,
-        engine: null,
-      });
+      for (const variant of variants) {
+        const id = uid('job');
+        ids.push(id);
+        await db.queue.put({
+          id,
+          projectId: pid,
+          projectName: variant ? `${p.name} · ${variant.label}` : p.name,
+          order: opts.front ? minOrder - total + k : maxOrder + 1 + k,
+          status: 'pending',
+          createdAt: Date.now(),
+          startedAt: null,
+          finishedAt: null,
+          progress: 0,
+          stage: '',
+          error: null,
+          exportId: null,
+          engine: null,
+          variant,
+        });
+        k++;
+      }
       await db.projects.update(pid, { status: 'queued' });
-      k++;
     }
     if (opts.start !== false) get().start();
     return ids;
@@ -156,11 +162,12 @@ async function runLoop() {
 }
 
 async function processJob(job: QueueJob) {
-  const project = await db.projects.get(job.projectId);
-  if (!project) {
+  const stored = await db.projects.get(job.projectId);
+  if (!stored) {
     await db.queue.update(job.id, { status: 'error', error: 'El proyecto ya no existe.', finishedAt: Date.now() });
     return;
   }
+  const project = job.variant ? applyVariant(stored, job.variant) : stored;
   const controller = new AbortController();
   controllers.set(job.id, controller);
   const startedAt = Date.now();
@@ -176,7 +183,7 @@ async function processJob(job: QueueJob) {
       outputName: opfsExportName(exportId),
       onProgress: (p) => {
         useQueue.setState({
-          active: { jobId: job.id, projectId: project.id, projectName: project.name, thumbnail: thumb, progress: p, startedAt, width: project.export.width, height: project.export.height, fps: project.export.fps },
+          active: { jobId: job.id, projectId: project.id, projectName: job.projectName, thumbnail: thumb, progress: p, startedAt, width: project.export.width, height: project.export.height, fps: project.export.fps },
         });
         const now = performance.now();
         if (now - lastWrite > 1000 || p.stage === 'done') {

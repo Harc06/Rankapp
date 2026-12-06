@@ -17,6 +17,8 @@ export interface AppSettings {
   showGuides: boolean;
   uiSounds: boolean;
   fileNumberMeaning: 'position' | 'playback';
+  /** IA integrada del navegador (opcional, desactivada por defecto). */
+  localAi: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -33,6 +35,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showGuides: false,
   uiSounds: false,
   fileNumberMeaning: 'position',
+  localAi: false,
 };
 
 /**

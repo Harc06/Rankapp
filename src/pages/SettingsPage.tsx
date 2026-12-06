@@ -86,6 +86,7 @@ export default function SettingsPage() {
         <Switch checked={s.showGuides} onChange={(v) => void update({ showGuides: v })} label="Mostrar guías y zona segura en la vista previa" />
         <Switch checked={s.autosave} onChange={(v) => void update({ autosave: v })} label="Autoguardado" hint="Guarda los cambios del editor automáticamente." />
         <Switch checked={s.keepMediaLocal} onChange={(v) => void update({ keepMediaLocal: v })} label="Guardar una copia de los medios en el navegador" hint="Permite reabrir proyectos sin volver a seleccionar los archivos. Usa espacio de almacenamiento." />
+        <Switch checked={s.localAi} onChange={(v) => void update({ localAi: v })} label="IA local del navegador (experimental)" hint="Muestra sugerencias de títulos y descripciones con el modelo integrado del navegador (p. ej. Chrome), ejecutado en tu dispositivo. Desactivada por defecto." />
         <Switch checked={s.keepExports} onChange={(v) => void update({ keepExports: v })} label="Conservar los videos exportados" hint="Si se desactiva, solo se guardan durante la sesión." />
       </Card>
 

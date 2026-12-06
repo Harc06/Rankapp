@@ -40,7 +40,8 @@ export default defineConfig({
       workbox: {
         // Los motores WASM pesados (FFmpeg) NO se precachean: se guardan en caché la primera vez que se usan.
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico,webmanifest}'],
-        globIgnores: ['engines/ffmpeg/**'],
+        // La fuente de emoji (~3 MB en subconjuntos) solo se descarga si se usa; se cachea al usarla.
+        globIgnores: ['engines/ffmpeg/**', 'assets/noto-color-emoji-*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: '/index.html',
         runtimeCaching: [
@@ -48,6 +49,11 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.startsWith('/engines/'),
             handler: 'CacheFirst',
             options: { cacheName: 'rs-engines', expiration: { maxEntries: 16 } },
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/assets/noto-color-emoji-'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'rs-emoji', expiration: { maxEntries: 16 } },
           },
         ],
       },

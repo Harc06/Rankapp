@@ -2,7 +2,6 @@
  * Análisis de archivos multimedia: metadatos reales (Mediabunny) y comprobación de la capacidad de
  * decodificación del navegador. Nunca se anuncia compatibilidad solo por la extensión.
  */
-import { ALL_FORMATS, BlobSource, CanvasSink, Input } from 'mediabunny';
 import type { MediaMeta } from '@/types/project';
 import type { MediaKind } from '@/storage/db';
 
@@ -70,6 +69,7 @@ export async function probeMedia(file: Blob, kind: MediaKind, thumbWidth = 240):
   const meta = emptyMeta(file);
   const warnings: string[] = [];
   let thumbnail: string | null = null;
+  const { ALL_FORMATS, BlobSource, CanvasSink, Input } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   try {
     if (!(await input.canRead())) throw new Error('formato no reconocido');

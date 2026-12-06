@@ -6,7 +6,7 @@ import { useQueue } from '@/queue/queue';
 import { db } from '@/storage/db';
 import { STAGE_LABEL } from '@/components/exportLabels';
 import { ENGINE_LABEL, getCapabilities } from '@/compatibility/capabilities';
-import { CODEC_LABEL } from '@/engines/codecs';
+import { CODEC_LABEL } from '@/engines/codecMeta';
 import { downloadExport, saveExportAs, shareExport } from '@/services/exports';
 import { formatBytes, formatDuration } from '@/utils/format';
 import { toast } from '@/state/toast';

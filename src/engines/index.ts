@@ -8,7 +8,7 @@ import { getCapabilities, type Capabilities } from '@/compatibility/capabilities
 import { BUILTIN_FONT_FILES } from '@/core/fonts';
 import { db } from '@/storage/db';
 import { getMediaBlob, hasOpfs } from '@/storage/files';
-import { ExportError } from './codecs';
+import { ExportError } from './codecMeta';
 import type { ExportProgress, ExportRequest, ExportResult } from './webcodecs/exportCore';
 import { acquireWakeLock } from '@/utils/wakeLock';
 
@@ -128,7 +128,8 @@ export async function runExport(project: Project, opts: RunExportOptions = {}): 
     }
 
     const files = await collectFiles(project);
-    const fontFiles = BUILTIN_FONT_FILES;
+    const { emojiFilesForProject } = await import('@/core/emojiFont');
+    const fontFiles = [...BUILTIN_FONT_FILES, ...emojiFilesForProject(project)];
     const req: ExportRequest = {
       project,
       files,

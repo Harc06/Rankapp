@@ -82,6 +82,8 @@ export interface QueueJob {
   error: string | null;
   exportId: string | null;
   engine: string | null;
+  /** Formato alternativo para este trabajo (no modifica el proyecto). */
+  variant?: { label: string; width: number; height: number; fps: number } | null;
 }
 
 export interface SettingRow {

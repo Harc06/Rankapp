@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Copy, Gauge, RefreshCw, X } from 'lucide-react';
 import { Badge, Button, Card, PageHeader, Progress, SectionTitle, Select } from '@/components/ui';
 import { ENGINE_LABEL, PROFILE_LABEL, getCapabilities, runEncodeBenchmark, type Capabilities } from '@/compatibility/capabilities';
-import { CODEC_LABEL } from '@/engines/codecs';
+import { CODEC_LABEL } from '@/engines/codecMeta';
 import { formatBytes } from '@/utils/format';
 import { toast } from '@/state/toast';
 

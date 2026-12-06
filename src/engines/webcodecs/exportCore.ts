@@ -81,6 +81,8 @@ export interface ExportResult {
   duration: number;
   frames: number;
   notes: string[];
+  /** Tiempo acumulado por fase (ms). La codificación incluye la espera por la cola del codificador. */
+  timing: { decodeMs: number; composeMs: number; encodeMs: number; audioMs: number };
   elapsedMs: number;
   engine: 'webcodecs';
   validation: ValidationReport;
@@ -414,14 +416,22 @@ export async function runWebCodecsExport(req: ExportRequest, onProgress: (p: Exp
       return { source: f.toCanvasImageSource(), width: f.squarePixelWidth, height: f.squarePixelHeight, rotation: f.rotation };
     };
 
+    const perf = { decodeMs: 0, composeMs: 0, encodeMs: 0, audioMs: 0 };
     for (let i = 0; i < totalFrames; i++) {
       signal.throwIfAborted();
       const t = i / fps;
       const state = getCompositionStateAtTime(project, timeline, t);
+      let m0 = performance.now();
       const [pf, sf] = await Promise.all([frameFor(state.primary), frameFor(state.secondary)]);
+      let m1 = performance.now();
+      perf.decodeMs += m1 - m0;
       // Importante: toCanvasImageSource() debe usarse en el mismo tick que el dibujo.
       compositor.draw(ctx, project, state, { primary: toImage(pf), secondary: toImage(sf) }, W, H);
+      m0 = performance.now();
+      perf.composeMs += m0 - m1;
       await videoSource.add(t, 1 / fps);
+      m1 = performance.now();
+      perf.encodeMs += m1 - m0;
 
       // Liberar cursores de segmentos que ya terminaron.
       for (const [idx, c] of cursors) {
@@ -432,7 +442,9 @@ export async function runWebCodecsExport(req: ExportRequest, onProgress: (p: Exp
         }
       }
       // Intercalar audio para mantener el multiplexado equilibrado.
+      const a0 = performance.now();
       await pushAudioUntil(t + 1);
+      perf.audioMs += performance.now() - a0;
 
       const now = performance.now();
       if (now - lastReport > 200 || i === totalFrames - 1) {
@@ -475,7 +487,8 @@ export async function runWebCodecsExport(req: ExportRequest, onProgress: (p: Exp
       fps,
       duration: totalFrames / fps,
       frames: totalFrames,
-      notes: codecs.notes,
+      notes: [...codecs.notes, `Reparto del tiempo: decodificación ${(perf.decodeMs / 1000).toFixed(1)} s · composición ${(perf.composeMs / 1000).toFixed(1)} s · codificación ${(perf.encodeMs / 1000).toFixed(1)} s · audio ${(perf.audioMs / 1000).toFixed(1)} s.`],
+      timing: perf,
       elapsedMs: performance.now() - t0,
       engine: 'webcodecs',
       validation,

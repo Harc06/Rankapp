@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Copy, FileDown, FolderKanban, Import, MoreVertical, Package, Play, Search, Trash2 } from 'lucide-react';
+import { Copy, FileDown, Layers, FolderKanban, Import, MoreVertical, Package, Play, Search, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Input, Modal, PageHeader, Select } from '@/components/ui';
 import { db } from '@/storage/db';
 import { deleteProject, duplicateProject } from '@/services/projects';
@@ -10,6 +10,7 @@ import { navigate } from '@/state/router';
 import { toast } from '@/state/toast';
 import { formatDate } from '@/utils/format';
 import type { Project } from '@/types/project';
+import { VariantsDialog } from '@/components/VariantsDialog';
 
 const STATUS: Record<Project['status'], { label: string; tone: 'default' | 'accent' | 'warn' | 'danger' | 'info' }> = {
   draft: { label: 'Borrador', tone: 'default' },
@@ -28,6 +29,7 @@ export default function ProjectsPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState<string[] | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
+  const [variants, setVariants] = useState<string[] | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
 
   const list = useMemo(() => {
@@ -89,6 +91,7 @@ export default function ProjectsPage() {
             toast.success('Enviados a la cola');
             setSelected(new Set());
           }}><Play size={14} /> Enviar a la cola</Button>
+          <Button size="sm" onClick={() => setVariants([...selected])}><Layers size={14} /> Varios formatos</Button>
           <Button size="sm" variant="danger" onClick={() => setConfirm([...selected])}><Trash2 size={14} /> Eliminar</Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Cancelar</Button>
         </Card>
@@ -113,6 +116,7 @@ export default function ProjectsPage() {
                 {menu === p.id && (
                   <div className="absolute right-0 top-10 z-20 w-56 rounded-xl border border-line bg-panel-2 p-1 shadow-xl" onMouseLeave={() => setMenu(null)}>
                     <MenuItem icon={<Play size={14} />} label="Enviar a la cola" onClick={async () => { await useQueue.getState().enqueue([p.id]); toast.success('Añadido a la cola'); }} />
+                    <MenuItem icon={<Layers size={14} />} label="Exportar en varios formatos…" onClick={() => setVariants([p.id])} />
                     <MenuItem icon={<Copy size={14} />} label="Duplicar" onClick={async () => { await duplicateProject(p); toast.success('Proyecto duplicado'); }} />
                     <MenuItem icon={<FileDown size={14} />} label="Exportar ligero (.json)" onClick={() => void exportProjectLight(p)} />
                     <MenuItem icon={<Package size={14} />} label="Exportar completo con medios (.zip)" onClick={async () => { toast.info('Preparando ZIP…'); await exportProjectFull(p); }} />
@@ -124,6 +128,7 @@ export default function ProjectsPage() {
           ))}
         </div>
       )}
+      <VariantsDialog projectIds={variants} onClose={() => setVariants(null)} />
       <Modal
         open={!!confirm}
         onClose={() => setConfirm(null)}

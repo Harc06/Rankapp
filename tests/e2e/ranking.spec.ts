@@ -152,3 +152,88 @@ test('conversión WebM → MP4 con FFmpeg WASM desde la biblioteca', async ({ pa
   await page.keyboard.press('Escape');
   await expect(page.locator('button', { hasText: '05 (convertido).mp4' }).first()).toBeVisible();
 });
+
+test('variantes: un proyecto en 1:1 y 16:9 desde la cola', async ({ page }) => {
+  await page.goto('/#/home');
+  await page.waitForFunction(() => !!(window as unknown as { RankingStudio?: unknown }).RankingStudio);
+  await page.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.id = 'apifiles'; document.body.appendChild(i); });
+  await page.setInputFiles('#apifiles', CLIPS);
+  type Rec = { id: string; filename: string; width: number; height: number; ok: boolean };
+  const recs: Rec[] = await page.evaluate(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const api = (window as any).RankingStudio;
+    const pr = await api.createProject({ name: 'Variantes', title: 'TOP 5 *VARIANTES*', count: 5 });
+    await api.attachFiles(pr.id, [...(document.getElementById('apifiles') as HTMLInputElement).files!]);
+    const cur = await api.getProject(pr.id);
+    await api.updateProject(pr.id, { clips: cur.clips.map((c: { position: number }) => ({ ...c, name: `Puesto ${c.position} 🔥` })) });
+    const ids: string[] = await api.enqueue([pr.id], { variants: [{ label: '1x1', width: 1080, height: 1080, fps: 30 }, { label: '16x9', width: 1920, height: 1080, fps: 30 }] });
+    for (;;) {
+      const st = (await api.queueStatus()).filter((j: { id: string }) => ids.includes(j.id));
+      if (st.every((j: { status: string }) => ['completed', 'error', 'cancelled'].includes(j.status))) break;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    const all = await api.listExports();
+    return all.filter((r: { projectId: string }) => r.projectId === pr.id).map((r: { id: string; filename: string; width: number; height: number; validationOk: boolean }) => ({ id: r.id, filename: r.filename, width: r.width, height: r.height, ok: r.validationOk }));
+  });
+  expect(recs).toHaveLength(2);
+  const sq = recs.find((r) => r.filename.includes('-1x1'))!;
+  const wide = recs.find((r) => r.filename.includes('-16x9'))!;
+  expect([sq.width, sq.height, sq.ok]).toEqual([1080, 1080, true]);
+  expect([wide.width, wide.height, wide.ok]).toEqual([1920, 1080, true]);
+  for (const r of [sq, wide]) {
+    const b64: string = await page.evaluate(async (id) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const blob: Blob = await (window as any).RankingStudio.getExportBlob(id);
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let s = '';
+      for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      return btoa(s);
+    }, r.id);
+    const file = path.join(OUT, r.filename);
+    fs.writeFileSync(file, Buffer.from(b64, 'base64'));
+    const v = ffprobe(file).streams.find((s) => s.codec_type === 'video')!;
+    expect([v.width, v.height]).toEqual([r.width, r.height]);
+    saveFrame(file, 13, path.join(OUT, `variant-${r.width}x${r.height}.png`));
+  }
+});
+
+test('emojis incluidos: se cargan los subconjuntos de Noto Color Emoji y la exportación es válida', async ({ page, context }) => {
+  const fontReqs: string[] = [];
+  context.on('request', (r) => { if (r.url().includes('noto-color-emoji')) fontReqs.push(r.url()); });
+  await page.goto('/#/home');
+  await page.waitForFunction(() => !!(window as unknown as { RankingStudio?: unknown }).RankingStudio);
+  await page.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.id = 'apifiles'; document.body.appendChild(i); });
+  await page.setInputFiles('#apifiles', CLIPS.slice(0, 2));
+  const r = await page.evaluate(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const api = (window as any).RankingStudio;
+    const pr = await api.createProject({ title: 'TOP 2 EMOJI 🐱', count: 2 });
+    await api.attachFiles(pr.id, [...(document.getElementById('apifiles') as HTMLInputElement).files!]);
+    const cur = await api.getProject(pr.id);
+    await api.updateProject(pr.id, { style: { ...cur.style, emojiFont: 'bundled' }, clips: cur.clips.map((c: { position: number }) => ({ ...c, name: c.position === 1 ? 'Ganador 🏆🔥' : 'Segundo 😂' })) });
+    const res = await api.exportProject(pr.id);
+    return { valid: res.validationOk, size: res.blob?.size ?? 0 };
+  });
+  expect(r.valid).toBe(true);
+  expect(r.size).toBeGreaterThan(10_000);
+  expect(fontReqs.length).toBeGreaterThan(0);
+  expect(fontReqs.length).toBeLessThan(11); // solo los subconjuntos necesarios
+});
+
+test('IA local: desactivada por defecto y, al activarla, informa del estado real del navegador', async ({ page }) => {
+  await page.goto('/#/home');
+  await page.waitForFunction(() => !!(window as unknown as { RankingStudio?: unknown }).RankingStudio);
+  const id: string = await page.evaluate(async () => (await (window as unknown as { RankingStudio: { createProject(o: unknown): Promise<{ id: string }> } }).RankingStudio.createProject({ title: 'TOP 5 IA' })).id);
+  await page.goto(`/#/editor/${id}`);
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await expect(page.getByTestId('local-ai')).toHaveCount(0);
+  await page.goto('/#/settings');
+  await page.getByRole('switch', { name: /IA local del navegador/ }).click();
+  await page.goto(`/#/editor/${id}`);
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+  const status = page.getByTestId('local-ai-status');
+  await expect(status).toBeVisible();
+  const hasApi = await page.evaluate(() => typeof (globalThis as { LanguageModel?: unknown }).LanguageModel !== 'undefined');
+  if (!hasApi) await expect(status).toContainText('no ofrece IA integrada');
+  else await expect(status).not.toContainText('no ofrece IA integrada');
+});
