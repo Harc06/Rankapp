@@ -4,6 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
  * Pruebas E2E reales: compilan la app, la sirven con `vite preview` (con cabeceras COOP/COEP)
  * y ejecutan el flujo completo con clips sintéticos generados por `npm run fixtures`.
  */
+/** PW_BASE_URL permite ejecutar la suite contra un despliegue (p. ej. https://rankapp.netlify.app). */
+const remote = process.env.PW_BASE_URL;
+
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 240_000,
@@ -13,11 +16,11 @@ export default defineConfig({
   reporter: [['list']],
   outputDir: 'test-results',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: remote ?? 'http://localhost:4173',
     acceptDownloads: true,
     trace: 'off',
   },
-  webServer: {
+  webServer: remote ? undefined : {
     command: 'npx vite preview --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: true,

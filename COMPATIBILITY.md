@@ -4,7 +4,7 @@ Este documento separa **lo que se ha probado de verdad** de **lo que se espera**
 
 ## Probado (diciembre 2026)
 
-Entorno: contenedor Linux, Chromium 158.0.8127.88 (el que trae Playwright 1.63.0), sin GPU, servido con `vite preview` y cabeceras COOP/COEP (`crossOriginIsolated = true`). También se emuló un Pixel 7 (viewport y táctil, mismo Chromium).
+Entorno: contenedor Linux, Chromium 158.0.8127.88 (el que trae Playwright 1.63.0), sin GPU, servido con `vite preview` y cabeceras COOP/COEP (`crossOriginIsolated = true`). También se emuló un Pixel 7 (viewport y táctil, mismo Chromium). La suite E2E completa se ejecutó además contra el despliegue público https://rankapp.netlify.app con el mismo navegador.
 
 | Prueba | Resultado |
 | --- | --- |

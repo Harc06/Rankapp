@@ -21,7 +21,7 @@
 
 ## Fase 3 — Pendiente / siguientes pasos
 1. Pruebas en dispositivos físicos (iPhone/iPad Safari, Android Chrome, Firefox, Safari macOS) y actualización de COMPATIBILITY.md con resultados reales.
-2. Despliegue en Netlify (requiere autorización del propietario) y verificación de cabeceras en producción.
+2. ~~Despliegue en Netlify~~ ✅ hecho: https://rankapp.netlify.app
 3. Dividir el paquete principal (~1,1 MB por Mediabunny) para acelerar la primera carga.
 4. Composición acelerada con WebGPU/WebGL opcional (hoy Canvas 2D).
 5. Fuente de emoji incluida opcional para un resultado idéntico entre plataformas.

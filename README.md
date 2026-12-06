@@ -71,6 +71,8 @@ La prueba E2E principal importa 5 clips (MP4, MOV, WebM VP9/Opus, uno rotado y o
 
 ## Despliegue
 
+Publicada en **https://rankapp.netlify.app** (Netlify, compilación en Netlify desde el código fuente). La suite E2E puede ejecutarse contra el despliegue con `PW_BASE_URL=https://rankapp.netlify.app npm run test:e2e`.
+
 Sitio estático. `netlify.toml` incluye el comando de compilación, la redirección SPA y las cabeceras `Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`, `Cross-Origin-Resource-Policy` y una CSP (con `wasm-unsafe-eval` para los módulos WebAssembly). Cualquier hosting estático sirve si aplica cabeceras equivalentes. Sin `crossOriginIsolated`, FFmpeg funciona en modo de un hilo y el resto de la app sigue funcionando.
 
 Nota de tamaño: `dist/` ocupa ~69 MB porque incluye los núcleos de FFmpeg WASM (un hilo y multihilo, ~31 MB cada uno). Se descargan solo cuando el usuario pide una conversión y no forman parte de la precarga del Service Worker.
